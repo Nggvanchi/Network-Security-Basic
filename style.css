@@ -165,3 +165,31 @@ footer { margin: 24px 0 0; padding: 16px 0; border-top: 1px solid var(--border);
     .top-actions { margin-left: 0; }
     .controls { gap: 8px; }
 }
+
+/* NS-V2-02: mô phỏng giao thức và bảng gói tin. */
+.protocol-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.protocol-controls label, .packet-filter { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.protocol-controls label { flex: 1 1 200px; }
+select { min-height: 44px; max-width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+select:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.protocol-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.protocol-buttons button { font-size: 14px; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+#packetNext:not(:disabled) { background: var(--active); color: #fff; border-color: var(--active); }
+.protocol-network { margin: 20px auto 12px; }
+.packet-arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; opacity: .45; }
+.packet-arrow.active { stroke: var(--accent); stroke-width: 3; opacity: 1; }
+.network .packet-label { font-size: 10px; fill: var(--accent); }
+.packet-progress { display: grid; gap: 8px; font-size: 14px; }
+.packet-progress progress { accent-color: var(--accent); }
+.packet-filter { max-width: 220px; margin-bottom: 12px; }
+.packet-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+.packet-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; text-align: left; }
+.packet-table caption { padding: 10px; text-align: left; color: var(--muted); font-size: 12px; }
+.packet-table th, .packet-table td { padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.packet-table th { background: var(--soft); }
+.packet-table tr.current { background: var(--accent-bg); }
+.packet-table tbody tr:last-child td { border-bottom: 0; }
+.packet-table-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#network code { overflow-wrap: anywhere; }
+@media (max-width: 500px) { .protocol-buttons { width: 100%; } .protocol-buttons button { flex: 1 1 auto; } }

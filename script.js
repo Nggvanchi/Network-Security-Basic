@@ -118,3 +118,95 @@ themeButton.addEventListener("click", function () {
     applyTheme(nextTheme);
     try { localStorage.setItem("netsec-theme", nextTheme); } catch (error) { /* Tùy chọn lưu trữ. */ }
 });
+
+// NS-V2-02: dữ liệu gói tin giả lập, không sử dụng API mạng.
+const clientIP = "192.168.1.10";
+const serverIP = "192.168.1.20";
+const clientEndpoint = clientIP + ":49152";
+const serverEndpoint = serverIP + ":8080";
+const tcpPackets = [
+    { protocol: "TCP", forward: true, info: "SYN", detail: "Client yêu cầu thiết lập kết nối TCP." },
+    { protocol: "TCP", forward: false, info: "SYN, ACK", detail: "Server đồng ý thiết lập kết nối và xác nhận SYN của Client." },
+    { protocol: "TCP", forward: true, info: "ACK", detail: "Client xác nhận phản hồi; kết nối TCP được thiết lập." }
+];
+const protocolPackets = {
+    icmp: [
+        { protocol: "ICMP", forward: true, info: "Echo Request (8/0)", detail: "Client gửi ICMP Echo Request, Type 8, Code 0." },
+        { protocol: "ICMP", forward: false, info: "Echo Reply (0/0)", detail: "Server phản hồi Echo Reply, Type 0, Code 0. Ping thành công trong mô hình." }
+    ],
+    tcp: tcpPackets,
+    http: [
+        ...tcpPackets,
+        { protocol: "HTTP", forward: true, info: "GET / HTTP/1.1", detail: "Client gửi yêu cầu GET để lấy trang chủ sau khi thiết lập TCP." },
+        { protocol: "HTTP", forward: false, info: "HTTP/1.1 200 OK", detail: "Server trả về phản hồi thành công và nội dung trang. Đây là trao đổi HTTP giản lược." }
+    ]
+};
+const protocolMode = document.getElementById("protocolMode");
+const packetFilter = document.getElementById("packetFilter");
+const packetPrevious = document.getElementById("packetPrevious");
+const packetNext = document.getElementById("packetNext");
+const packetRows = document.getElementById("packetRows");
+let packetStep = 0;
+
+function updatePackets() {
+    const packets = protocolPackets[protocolMode.value];
+    const current = packets[packetStep - 1];
+    document.getElementById("packetStep").textContent = "Bước " + packetStep + " / " + packets.length;
+    const progress = document.getElementById("packetProgress");
+    progress.max = packets.length;
+    progress.value = packetStep;
+    packetPrevious.disabled = packetStep === 0;
+    packetNext.disabled = packetStep === packets.length;
+    document.getElementById("packetForward").classList.toggle("active", Boolean(current && current.forward));
+    document.getElementById("packetReverse").classList.toggle("active", Boolean(current && !current.forward));
+    document.getElementById("packetArrowLabel").textContent = current ? current.protocol + " · " + current.info.split(" ")[0] : "Sẵn sàng";
+    document.getElementById("packetExplanation").textContent = current ? current.detail : "Chọn Bước tiếp theo để quan sát gói tin đầu tiên.";
+
+    packetRows.textContent = "";
+    let shown = 0;
+    packets.slice(0, packetStep).forEach(function (packet, index) {
+        if (packetFilter.value !== "all" && packetFilter.value !== packet.protocol) return;
+        const client = packet.protocol === "ICMP" ? clientIP : clientEndpoint;
+        const server = packet.protocol === "ICMP" ? serverIP : serverEndpoint;
+        const row = document.createElement("tr");
+        if (index === packetStep - 1) row.className = "current";
+        const cells = [index + 1, packet.forward ? client : server, packet.forward ? server : client, packet.protocol, packet.info];
+        cells.forEach(function (value) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+        packetRows.appendChild(row);
+        shown++;
+    });
+    if (shown === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = packetStep === 0 ? "Chưa có gói tin. Hãy bắt đầu mô phỏng." : "Không có gói tin phù hợp bộ lọc.";
+        row.appendChild(cell);
+        packetRows.appendChild(row);
+    }
+    document.getElementById("packetCount").textContent = shown + " / " + packetStep + " gói tin hiển thị";
+}
+
+protocolMode.addEventListener("change", function () {
+    packetStep = 0;
+    packetFilter.value = "all";
+    updatePackets();
+});
+packetFilter.addEventListener("change", updatePackets);
+packetPrevious.addEventListener("click", function () {
+    packetStep = Math.max(0, packetStep - 1);
+    updatePackets();
+});
+packetNext.addEventListener("click", function () {
+    packetStep = Math.min(protocolPackets[protocolMode.value].length, packetStep + 1);
+    updatePackets();
+});
+document.getElementById("packetReset").addEventListener("click", function () {
+    packetStep = 0;
+    packetFilter.value = "all";
+    updatePackets();
+});
+updatePackets();
