@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Kiến thức và mô phỏng an ninh mạng cơ bản dành cho học tập mạng máy tính.">
     <title>Network Security Basic</title>
-    <link rel="stylesheet" href="style.css?v=ns-v2-02r">
-    <script src="script.js?v=ns-v2-02r" defer></script>
+    <link rel="stylesheet" href="style.css?v=ns-v2-03">
+    <script src="script.js?v=ns-v2-03" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#mainContent">Đến nội dung chính</a>
@@ -177,8 +177,25 @@
             </section>
             <section id="attack" class="view" aria-labelledby="attackTitle">
                 <div class="intro"><p class="eyebrow">03 / MÔ PHỎNG</p><h1 id="attackTitle" tabindex="-1">Tấn công mạng</h1><p>Quan sát ảnh hưởng của DoS đến tính sẵn sàng của Web Server trong mô hình giả định.</p></div>
+                <section class="panel">
+                    <h2>01. Phân loại tấn công mạng</h2>
+                    <div class="lesson-grid">
+                        <article class="lesson-card"><h3>Chủ động (Active)</h3><p>Làm thay đổi hoạt động hệ thống hoặc mạng; ảnh hưởng tính toàn vẹn, sẵn sàng và xác thực. Ví dụ: sửa đổi dữ liệu hoặc DoS.</p></article>
+                        <article class="lesson-card"><h3>Bị động (Passive)</h3><p>Thu thập thông tin từ hoạt động mạng, làm mất tính bí mật. Ví dụ: nghe lén dữ liệu không được mã hóa.</p></article>
+                        <article class="lesson-card"><h3>Từ bên trong / bên ngoài</h3><p>Nội bộ: lạm dụng quyền truy cập hoặc chia sẻ dữ liệu trái phép. Bên ngoài: xuất phát từ Internet hoặc kết nối từ xa.</p></article>
+                    </div>
+                    <p class="muted">Hai cách phân loại độc lập: theo hành vi và theo nguồn tấn công.</p>
+                </section>
+                <section class="panel">
+                    <h2>02. Một số tấn công phổ biến</h2>
+                    <div class="lesson-grid">
+                        <article class="lesson-card"><h3>Tấn công Web</h3><p>Lỗi kiểm soát truy cập hoặc lỗ hổng phần mềm có thể làm lộ hay thay đổi dữ liệu.</p><p><b>Hạn chế:</b> Phân quyền phía máy chủ, cập nhật phần mềm.</p></article>
+                        <article class="lesson-card"><h3>DoS / DDoS</h3><p>Làm suy giảm tính sẵn sàng của dịch vụ. DDoS là dạng phân tán từ nhiều nguồn. Dấu hiệu: truy cập chậm hoặc không truy cập được; các dấu hiệu này không tự chứng minh có tấn công.</p><p><b>Hạn chế:</b> Giám sát, giới hạn lưu lượng và dự phòng.</p></article>
+                        <article class="lesson-card"><h3>Malware</h3><p>Virus lây qua tệp/chương trình chủ; worm có thể tự lan truyền; trojan giả dạng phần mềm hợp lệ. Mã độc có thể ảnh hưởng cả CIA.</p><p><b>Hạn chế:</b> Cập nhật, chống mã độc, tránh tệp không rõ nguồn gốc.</p></article>
+                    </div>
+                </section>
         <section class="panel" aria-labelledby="modelTitle">
-            <h2 id="modelTitle">Mô hình mạng</h2>
+            <h2 id="modelTitle">03. Mô phỏng DoS – quá tải lưu lượng</h2>
             <svg class="network" viewBox="0 0 360 146" role="img" aria-label="Client gửi yêu cầu qua Firewall đến Server">
                 <g class="device">
                     <rect x="12" y="20" width="76" height="54" rx="6" />
@@ -206,6 +223,7 @@
                 <text id="serverSvgText" x="310" y="126" class="state-label healthy-text">Bình thường</text>
             </svg>
 
+            <p class="muted small">Mô hình tổng lưu lượng có thể minh họa DoS hoặc DDoS; không mô phỏng nguồn tấn công riêng lẻ.</p>
             <div class="controls">
                 <button id="normalButton" type="button" aria-pressed="true">Bình thường</button>
                 <button id="dosButton" type="button" aria-pressed="false">Mô phỏng DoS</button>
@@ -215,7 +233,7 @@
         </section>
 
         <section class="panel" aria-labelledby="statsTitle">
-            <h2 id="statsTitle">Thống kê mô phỏng</h2>
+            <h2 id="statsTitle">Thống kê mô phỏng DoS</h2>
             <dl class="stats" aria-live="polite">
                 <div><dt>Yêu cầu giả lập / giây</dt><dd id="requestCount">20</dd></div>
                 <div><dt>Yêu cầu bị chặn / giây</dt><dd id="blockedCount">0</dd></div>
@@ -228,11 +246,66 @@
             <p id="message" class="message" role="status">Server xử lý các yêu cầu bình thường.</p>
         </section>
 
-                <div class="panel"><h2>Giới hạn của mô hình</h2><p>Giả định máy chủ xử lý tối đa 100 yêu cầu/giây. Khi bật Firewall, lưu lượng được giới hạn ở 80 yêu cầu/giây. Đây không phải phép đo mạng thật và không đảm bảo ngăn được mọi dạng DoS.</p><p class="muted">Slowloris và các dạng tấn công khác sẽ được bổ sung ở NS-V2-03.</p></div>
+                <section class="panel">
+                    <h2>04. So sánh DoS trước và sau giới hạn lưu lượng</h2>
+                    <p>Máy chủ giả định xử lý tối đa 100 yêu cầu/giây; cơ chế giới hạn lưu lượng cho qua tối đa 80 yêu cầu/giây.</p>
+                    <div class="packet-table-wrap" tabindex="0" role="region" aria-label="So sánh trạng thái DoS">
+                        <table class="packet-table"><caption>Kịch bản cố định 500 yêu cầu/giây, số liệu giả định.</caption><thead><tr><th scope="col">Thông số</th><th scope="col">Không giới hạn</th><th scope="col">Có giới hạn</th></tr></thead><tbody><tr><td>Yêu cầu đến</td><td>500</td><td>500</td></tr><tr><td>Bị chặn</td><td>0</td><td>420</td></tr><tr><td>Được xử lý</td><td>100</td><td>80</td></tr><tr><td>Mất do quá tải</td><td>400</td><td>0</td></tr></tbody></table>
+                    </div>
+                    <p class="muted small">Giới hạn lưu lượng không bảo đảm mọi yêu cầu hợp pháp được phục vụ; không phải giải pháp chống mọi dạng DoS.</p>
+                </section>
+                <section class="panel">
+                    <h2>05. Mô phỏng Slowloris – tài nguyên kết nối</h2>
+                    <p class="muted">Slowloris là một dạng DoS ở tầng ứng dụng, gây cạn kiệt tài nguyên kết nối HTTP. Mô hình chỉ phân bổ các ô kết nối, không tạo socket hay gửi yêu cầu thật.</p>
+                    <div class="protocol-controls">
+                        <label for="slowDemand">Số kết nối chiếm dụng giả định
+                            <select id="slowDemand"><option value="0">0 – Bình thường</option><option value="40">40 – Tải cao</option><option value="80">80 – Hết chỗ</option><option value="100">100 – Vượt giới hạn</option></select>
+                        </label>
+                        <div class="protocol-buttons"><button id="slowProtection" type="button" aria-pressed="false">Bật giới hạn thời gian</button><button id="slowReset" type="button">Reset Slowloris</button></div>
+                    </div>
+                    <div class="connection-grid" id="slowSlots" aria-hidden="true"></div>
+                    <p class="small muted">Xanh lá: kết nối thường · Đỏ: chiếm dụng · Xám: còn trống.</p>
+                    <dl class="stats" aria-live="polite"><div><dt>Kết nối tối đa</dt><dd>100</dd></div><div><dt>Kết nối thường đang phục vụ</dt><dd>20</dd></div><div><dt>Chiếm dụng đang giữ</dt><dd id="slowHeld">0</dd></div><div><dt>Còn trống</dt><dd id="slowFree">80</dd></div><div><dt>Giải phóng giả định do giới hạn thời gian</dt><dd id="slowReleased">0</dd></div><div><dt>Yêu cầu chiếm dụng vượt chỗ</dt><dd id="slowRejected">0</dd></div></dl>
+                    <p id="slowStatus" class="message" role="status">Còn tài nguyên kết nối.</p>
+                    <p class="small muted">Giả định giữ 20 kết nối thường trước; khi bật phòng vệ, tối đa 10 vị trí bị chiếm dụng còn tồn tại. Đây là kết quả giả định sau khi áp dụng timeout, không mô phỏng thời gian thực hay hiệu quả bảo vệ thực tế.</p>
+                </section>
+                <section class="panel"><h2>06. Tự kiểm tra</h2>
+                    <details><summary>DoS lưu lượng khác Slowloris ở điểm nào?</summary><p>Mô hình DoS minh họa giới hạn xử lý yêu cầu; Slowloris minh họa cạn kiệt vị trí kết nối.</p></details>
+                    <details><summary>Tấn công bị động ảnh hưởng mục tiêu CIA nào?</summary><p>Tính bí mật (Confidentiality).</p></details>
+                </section>
             </section>
             <section id="defense" class="view" aria-labelledby="defenseTitle">
-                <div class="intro"><p class="eyebrow">04 / PHÒNG VỆ</p><h1 id="defenseTitle" tabindex="-1">Firewall và IDS</h1><p>Firewall kiểm soát truy cập theo luật; IDS giám sát và phát cảnh báo.</p></div>
-                <div class="panel"><h2>Nội dung tiếp theo</h2><p>NS-V2-03 sẽ bổ sung bảng luật lọc gói tin và cảnh báo IDS. Hiện có thể thử cơ chế giới hạn lưu lượng tại <a href="#attack">Tấn công mạng</a>.</p></div>
+                <div class="intro"><p class="eyebrow">04 / PHÒNG VỆ</p><h1 id="defenseTitle" tabindex="-1">Firewall, IDS và IPS</h1><p>Phân biệt kiểm soát truy cập, phát hiện bất thường và chủ động ngăn chặn.</p></div>
+                <section class="panel"><h2>01. Các hệ thống phòng vệ</h2><div class="lesson-grid">
+                    <article class="lesson-card"><h3>Firewall</h3><p>Phần cứng hoặc phần mềm kiểm soát truy cập vào/ra theo luật. Ví dụ: cho phép TCP đến dịch vụ Web.</p></article>
+                    <article class="lesson-card"><h3>IDS</h3><p>Giám sát lưu lượng và phát cảnh báo khi phát hiện dấu hiệu xâm nhập. Không tự chặn trong mô hình này.</p></article>
+                    <article class="lesson-card"><h3>IPS</h3><p>Phát hiện và có thể chủ động ngăn chặn lưu lượng theo chính sách. Chỉ giới thiệu lý thuyết, không triển khai IPS thật.</p></article>
+                </div></section>
+                <section class="panel">
+                    <h2>02. Firewall – bảng luật lọc cổng TCP</h2>
+                    <p class="muted">Chọn các cổng cho phép, sau đó kiểm tra gói tin mẫu. Các cổng khác mặc định bị từ chối. Không thay đổi Firewall của hệ điều hành.</p>
+                    <div class="packet-table-wrap" tabindex="0" role="region" aria-label="Bảng luật Firewall">
+                        <table class="packet-table"><caption>Luật giả định, mặc định giống script Python: cho phép 80 và 443.</caption><thead><tr><th scope="col">Port</th><th scope="col">Dịch vụ</th><th scope="col">Cho phép</th><th scope="col">Quyết định</th></tr></thead><tbody>
+                        <tr><td>80</td><td>HTTP</td><td><input type="checkbox" id="rule80" aria-label="Cho phép TCP 80" checked></td><td id="ruleStatus80">ALLOW</td></tr>
+                        <tr><td>443</td><td>HTTPS</td><td><input type="checkbox" id="rule443" aria-label="Cho phép TCP 443" checked></td><td id="ruleStatus443">ALLOW</td></tr>
+                        <tr><td>21</td><td>FTP</td><td><input type="checkbox" id="rule21" aria-label="Cho phép TCP 21"></td><td id="ruleStatus21">DENY</td></tr>
+                        <tr><td>23</td><td>Telnet</td><td><input type="checkbox" id="rule23" aria-label="Cho phép TCP 23"></td><td id="ruleStatus23">DENY</td></tr>
+                        <tr><td>8080</td><td>HTTP (LAB)</td><td><input type="checkbox" id="rule8080" aria-label="Cho phép TCP 8080"></td><td id="ruleStatus8080">DENY</td></tr>
+                        </tbody></table>
+                    </div>
+                    <div class="protocol-controls defense-controls"><label for="firewallPort">Cổng đích giả lập<select id="firewallPort"><option value="80">80 – HTTP</option><option value="443">443 – HTTPS</option><option value="21">21 – FTP</option><option value="23">23 – Telnet</option><option value="8080">8080 – HTTP LAB</option><option value="22">22 – SSH (khác)</option></select></label><button id="rulesReset" type="button">Reset luật</button></div>
+                    <p id="firewallDecision" class="message" role="status">ALLOW – TCP 80</p>
+                    <p class="small muted">Đây là lọc cổng đơn giản, độc lập với cơ chế giới hạn lưu lượng ở mục Tấn công mạng. Trong thực tế, Firewall còn có thể kiểm tra nhiều thuộc tính khác.</p>
+                </section>
+                <section class="panel">
+                    <h2>03. IDS – cảnh báo bất thường</h2>
+                    <p class="muted">Chọn mẫu dữ liệu quan sát. IDS so sánh các chỉ số với ngưỡng giả định; không kết luận chắc chắn có xâm nhập và không chặn gói tin.</p>
+                    <div class="protocol-controls"><label for="idsSample">Kịch bản quan sát<select id="idsSample"><option value="normal">Bình thường</option><option value="dos">Lưu lượng cao</option><option value="slow">Nhiều kết nối bị giữ</option><option value="boundary">Tại ngưỡng</option></select></label><button id="idsReset" type="button">Reset IDS</button></div>
+                    <dl class="stats" aria-live="polite"><div><dt>Yêu cầu/giây (ngưỡng &gt; 100)</dt><dd id="idsRequests">20</dd></div><div><dt>Kết nối bị giữ (ngưỡng &gt; 50)</dt><dd id="idsHeld">0</dd></div><div><dt>Số cảnh báo</dt><dd id="idsAlerts">0</dd></div></dl>
+                    <p id="idsStatus" class="message" role="status">[INFO] Không vượt ngưỡng giả định.</p>
+                    <p class="small muted">Dữ liệu mẫu độc lập với mô phỏng DoS và Slowloris. Phát hiện theo ngưỡng có thể báo nhầm hoặc bỏ sót; IDS thật có nhiều nguồn dữ liệu và phương pháp.</p>
+                </section>
+                <section class="panel"><h2>04. Biện pháp bảo vệ cá nhân</h2><p>Dùng mật khẩu mạnh và xác thực nhiều yếu tố, cập nhật hệ điều hành/phần mềm, thận trọng với email và liên kết lạ, tránh phần mềm bẻ khóa và thiết bị ngoại vi không tin cậy; sử dụng phần mềm chống mã độc phù hợp.</p><details><summary>Firewall khác IDS như thế nào?</summary><p>Firewall quyết định cho phép hoặc từ chối theo luật; IDS giám sát và cảnh báo. IPS có thể chủ động ngăn chặn.</p></details></section>
             </section>
             <section id="monitoring" class="view" aria-labelledby="monitoringTitle">
                 <div class="intro"><p class="eyebrow">05 / GIÁM SÁT</p><h1 id="monitoringTitle" tabindex="-1">Giám sát mạng</h1><p>Theo dõi hoạt động thiết bị, dịch vụ và lưu lượng để phát hiện bất thường.</p></div>
@@ -242,7 +315,7 @@
                 <div class="intro"><p class="eyebrow">06 / THỰC HÀNH</p><h1 id="practiceTitle" tabindex="-1">Thực hành LAB</h1><p>Chạy các script Python độc lập và quan sát lưu lượng hợp lệ bằng Wireshark.</p></div>
                 <div class="panel"><h2>Tài liệu hiện có</h2><p><a href="https://github.com/Nggvanchi/Network-Security-Basic#hướng-dẫn-sử-dụng">Hướng dẫn sử dụng trên GitHub</a>. Nội dung LAB chi tiết sẽ được bổ sung ở NS-V2-04.</p></div>
             </section>
-            <footer>Network Security Basic · NS-V2-02R · Mô phỏng phục vụ học tập, không gửi lưu lượng tấn công thật.</footer>
+            <footer>Network Security Basic · NS-V2-03 · Mô phỏng phục vụ học tập, không gửi lưu lượng tấn công thật.</footer>
         </main>
     </div>
 </body>

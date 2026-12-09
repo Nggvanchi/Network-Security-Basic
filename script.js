@@ -233,3 +233,86 @@ initializeFeature("Giao thức", function () {
     updatePackets();
 });
 
+
+// NS-V2-03: các mô hình độc lập, chỉ xử lý dữ liệu giả định.
+initializeFeature("Slowloris", function () {
+    const demand = document.getElementById("slowDemand");
+    const protection = document.getElementById("slowProtection");
+    const slots = document.getElementById("slowSlots");
+    let enabled = false;
+    function updateSlowloris() {
+        const requested = Number(demand.value);
+        const admitted = Math.min(80, requested);
+        const held = enabled ? Math.min(10, admitted) : admitted;
+        const released = admitted - held;
+        const free = 80 - held;
+        document.getElementById("slowHeld").textContent = held;
+        document.getElementById("slowFree").textContent = free;
+        document.getElementById("slowReleased").textContent = released;
+        document.getElementById("slowRejected").textContent = requested - admitted;
+        protection.setAttribute("aria-pressed", String(enabled));
+        protection.textContent = enabled ? "Tắt giới hạn thời gian" : "Bật giới hạn thời gian";
+        const status = document.getElementById("slowStatus");
+        status.textContent = free === 0 ? "Hết chỗ cho kết nối mới." : "Còn " + free + " vị trí kết nối.";
+        status.className = "message " + (free === 0 ? "danger-text" : "healthy-text");
+        slots.textContent = "";
+        for (let i = 0; i < 100; i++) {
+            const slot = document.createElement("span");
+            slot.className = i < 20 ? "normal-slot" : i < 20 + held ? "held-slot" : "";
+            slots.appendChild(slot);
+        }
+    }
+    demand.value = "0";
+    demand.addEventListener("change", updateSlowloris);
+    protection.addEventListener("click", function () { enabled = !enabled; updateSlowloris(); });
+    document.getElementById("slowReset").addEventListener("click", function () { demand.value = "0"; enabled = false; updateSlowloris(); });
+    updateSlowloris();
+});
+
+initializeFeature("Firewall Rules", function () {
+    const ports = [80, 443, 21, 23, 8080];
+    const target = document.getElementById("firewallPort");
+    function updateRules() {
+        ports.forEach(function (port) {
+            const allowed = document.getElementById("rule" + port).checked;
+            const result = document.getElementById("ruleStatus" + port);
+            result.textContent = allowed ? "ALLOW" : "DENY";
+            result.className = allowed ? "healthy-text" : "danger-text";
+        });
+        const port = Number(target.value);
+        const allowed = ports.includes(port) && document.getElementById("rule" + port).checked;
+        const result = document.getElementById("firewallDecision");
+        result.textContent = (allowed ? "ALLOW" : "DENY") + " – TCP " + port;
+        result.className = "message " + (allowed ? "healthy-text" : "danger-text");
+    }
+    function resetRules() {
+        ports.forEach(function (port) { document.getElementById("rule" + port).checked = port === 80 || port === 443; });
+        target.value = "80";
+        updateRules();
+    }
+    ports.forEach(function (port) { document.getElementById("rule" + port).addEventListener("change", updateRules); });
+    target.addEventListener("change", updateRules);
+    document.getElementById("rulesReset").addEventListener("click", resetRules);
+    resetRules();
+});
+
+initializeFeature("IDS", function () {
+    const sample = document.getElementById("idsSample");
+    const samples = { normal: [20, 0], dos: [500, 0], slow: [20, 80], boundary: [100, 50] };
+    function updateIds() {
+        const [requests, held] = samples[sample.value];
+        const alerts = [];
+        if (requests > 100) alerts.push("Lưu lượng vượt ngưỡng.");
+        if (held > 50) alerts.push("Số kết nối bị giữ vượt ngưỡng.");
+        document.getElementById("idsRequests").textContent = requests;
+        document.getElementById("idsHeld").textContent = held;
+        document.getElementById("idsAlerts").textContent = alerts.length;
+        const result = document.getElementById("idsStatus");
+        result.textContent = alerts.length ? "[ALERT] " + alerts.join(" ") : "[INFO] Không vượt ngưỡng giả định.";
+        result.className = "message " + (alerts.length ? "danger-text" : "healthy-text");
+    }
+    sample.value = "normal";
+    sample.addEventListener("change", updateIds);
+    document.getElementById("idsReset").addEventListener("click", function () { sample.value = "normal"; updateIds(); });
+    updateIds();
+});

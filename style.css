@@ -193,3 +193,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .packet-table-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 #network code { overflow-wrap: anywhere; }
 @media (max-width: 500px) { .protocol-buttons { width: 100%; } .protocol-buttons button { flex: 1 1 auto; } }
+
+/* NS-V2-03: tài nguyên kết nối và luật phòng vệ. */
+.connection-grid { display: grid; grid-template-columns: repeat(20,minmax(0,1fr)); gap: 4px; margin: 20px 0 10px; }
+.connection-grid span { height: 20px; border-radius: 3px; background: var(--soft); border: 1px solid var(--border); }
+.connection-grid .normal-slot { background: var(--good); border-color: var(--good); }
+.connection-grid .held-slot { background: var(--bad); border-color: var(--bad); }
+.defense-controls { margin-top: 16px; }
+#defense input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--accent); cursor: pointer; }
+#defense input[type="checkbox"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 500px) { .connection-grid { grid-template-columns: repeat(10,minmax(0,1fr)); } }
