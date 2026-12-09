@@ -316,3 +316,104 @@ initializeFeature("IDS", function () {
     document.getElementById("idsReset").addEventListener("click", function () { sample.value = "normal"; updateIds(); });
     updateIds();
 });
+
+// NS-V2-04: kịch bản giám sát từng bước, chỉ dùng dữ liệu giả định.
+initializeFeature("Giám sát", function () {
+    const scenarios = {
+        normal: { requests: [20, 25, 30, 25, 20, 20], held: [0, 0, 0, 0, 0, 0], protected: false },
+        dos: { requests: [20, 20, 200, 500, 500, 20], held: [0, 0, 0, 0, 0, 0], protected: false },
+        protected: { requests: [20, 20, 200, 500, 500, 20], held: [0, 0, 0, 0, 0, 0], protected: true },
+        slow: { requests: [20, 20, 20, 20, 20, 20], held: [0, 40, 60, 80, 80, 0], protected: false }
+    };
+    const mode = document.getElementById("monitorMode");
+    const filter = document.getElementById("monitorFilter");
+    const prev = document.getElementById("monitorPrev");
+    const next = document.getElementById("monitorNext");
+    let step = 0;
+    function snapshot(scenario, index) {
+        const incoming = scenario.requests[index];
+        const accepted = scenario.protected ? Math.min(incoming, 80) : incoming;
+        const processed = Math.min(accepted, 100);
+        const held = scenario.held[index];
+        return { incoming, processed, blocked: incoming - accepted, dropped: accepted - processed, held, free: 80 - held };
+    }
+    function eventsFor(data, index) {
+        const events = [];
+        if (data.incoming > 100) events.push([index, "WARN", "IDS", "Lưu lượng đến vượt ngưỡng 100 yêu cầu/giây."]);
+        if (data.held > 50) events.push([index, "WARN", "IDS", "Kết nối bị giữ vượt ngưỡng 50."]);
+        if (data.blocked > 0) events.push([index, "INFO", "Firewall", "Giới hạn lưu lượng: chặn " + data.blocked + " yêu cầu/giây."]);
+        if (data.dropped > 0) events.push([index, "ALERT", "Server", "Quá tải: " + data.dropped + " yêu cầu không được xử lý."]);
+        if (data.free === 0) events.push([index, "ALERT", "Server", "Hết vị trí cho kết nối mới."]);
+        if (!events.length) events.push([index, "INFO", "Monitor", "Không vượt ngưỡng giả định."]);
+        return events;
+    }
+    function addRow(table, values) {
+        const row = document.createElement("tr");
+        values.forEach(function (value) {
+            const td = document.createElement("td");
+            td.textContent = value;
+            row.appendChild(td);
+        });
+        table.appendChild(row);
+    }
+    function chartY(value) { return 164 - value * 146 / 500; }
+    function render() {
+        const scenario = scenarios[mode.value];
+        const history = scenario.requests.slice(0, step + 1).map(function (_, index) { return snapshot(scenario, index); });
+        const data = history[step];
+        const events = history.flatMap(eventsFor);
+        const set = function (id, value) { document.getElementById(id).textContent = value; };
+        set("monitorStep", "Bước " + (step + 1) + " / " + scenario.requests.length + " · Giây " + step);
+        prev.disabled = step === 0;
+        next.disabled = step === scenario.requests.length - 1;
+        set("monIncoming", data.incoming);
+        set("monProcessed", data.processed);
+        set("monBlocked", data.blocked);
+        set("monDropped", data.dropped);
+        set("monUsage", data.processed + "%");
+        set("monFree", data.free + "/100");
+        set("monAlerts", events.filter(function (event) { return event[1] !== "INFO"; }).length);
+        const status = document.getElementById("monStatus");
+        status.textContent = data.free === 0 ? "Hết kết nối mới" : data.dropped > 0 ? "Quá tải" : data.blocked > 0 ? "Đang giới hạn lưu lượng" : "Bình thường";
+        status.className = data.free === 0 || data.dropped > 0 ? "danger-text" : "healthy-text";
+        ["Incoming", "Processed"].forEach(function (name) {
+            const key = name.toLowerCase();
+            const points = history.map(function (entry, index) { return (42 + index * 60) + "," + chartY(entry[key]); }).join(" ");
+            document.getElementById("mon" + name + "Line").setAttribute("points", points);
+            const dot = document.getElementById("mon" + name + "Dot");
+            dot.setAttribute("cx", String(42 + step * 60));
+            dot.setAttribute("cy", String(chartY(data[key])));
+        });
+        const rows = document.getElementById("monitorRows");
+        rows.textContent = "";
+        history.forEach(function (entry, index) { addRow(rows, [index, entry.incoming, entry.processed, entry.blocked, entry.dropped, entry.free]); });
+        const log = document.getElementById("monitorLog");
+        log.textContent = "";
+        const visible = events.filter(function (event) { return filter.value === "all" || event[1] === filter.value; });
+        visible.forEach(function (event) { addRow(log, event); });
+        if (!visible.length) addRow(log, ["—", "—", "—", "Không có sự kiện phù hợp."]);
+        set("monitorLogCount", visible.length + " / " + events.length + " sự kiện");
+    }
+    function reset() { step = 0; filter.value = "all"; render(); }
+    mode.value = "normal";
+    mode.addEventListener("change", reset);
+    filter.addEventListener("change", render);
+    prev.addEventListener("click", function () { step = Math.max(0, step - 1); render(); });
+    next.addEventListener("click", function () { step = Math.min(scenarios[mode.value].requests.length - 1, step + 1); render(); });
+    document.getElementById("monitorReset").addEventListener("click", reset);
+    reset();
+});
+
+initializeFeature("Bảng kiểm LAB", function () {
+    const checks = Array.from(document.getElementById("labChecks").querySelectorAll("input"));
+    function update() {
+        const count = checks.filter(function (check) { return check.checked; }).length;
+        document.getElementById("labCount").textContent = count + " / " + checks.length + " mục đã tự kiểm tra";
+    }
+    checks.forEach(function (check) { check.checked = false; check.addEventListener("change", update); });
+    document.getElementById("labReset").addEventListener("click", function () {
+        checks.forEach(function (check) { check.checked = false; });
+        update();
+    });
+    update();
+});

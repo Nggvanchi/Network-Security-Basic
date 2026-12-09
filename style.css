@@ -203,3 +203,28 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 #defense input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--accent); cursor: pointer; }
 #defense input[type="checkbox"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 500px) { .connection-grid { grid-template-columns: repeat(10,minmax(0,1fr)); } }
+
+/* NS-V2-04: giám sát và hướng dẫn thực hành. */
+.monitor-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 16px 0; }
+.monitor-grid .lesson-card p { margin: 0 0 6px; }
+.monitor-grid .lesson-card strong { font-size: 26px; font-variant-numeric: tabular-nums; }
+.monitor-chart { display: block; width: 100%; max-width: 720px; margin: auto; }
+.chart-axis { fill: none; stroke: var(--muted); stroke-width: 1; }
+.chart-label { fill: var(--muted); font-size: 10px; }
+.chart-incoming, .chart-processed { fill: none; stroke-width: 2.4; stroke-linejoin: round; }
+.chart-incoming { stroke: var(--accent); }
+.chart-processed { stroke: var(--good); stroke-dasharray: 5 3; }
+.chart-incoming-dot { fill: var(--accent); }
+.chart-processed-dot { fill: var(--good); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0 16px; font-size: 13px; font-weight: 600; }
+.legend-incoming { color: var(--accent); }
+.legend-processed { color: var(--good); }
+.monitor-flow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin: 16px 0; }
+.monitor-flow div { flex: 1 1 130px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; text-align: center; background: var(--soft); font-weight: 600; }
+.monitor-flow span { color: var(--accent); font-weight: 700; }
+.lab-command { background: var(--soft); color: var(--ink); border: 1px solid var(--border); padding: 14px; border-radius: 8px; overflow-x: auto; white-space: pre; font-size: 13px; }
+.lab-checks { display: grid; gap: 8px; }
+.lab-checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.lab-checks input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
+#labReset { margin: 12px 0; }
+@media (max-width: 760px) { .monitor-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }

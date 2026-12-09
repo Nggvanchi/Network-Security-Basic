@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Kiến thức và mô phỏng an ninh mạng cơ bản dành cho học tập mạng máy tính.">
     <title>Network Security Basic</title>
-    <link rel="stylesheet" href="style.css?v=ns-v2-03">
-    <script src="script.js?v=ns-v2-03" defer></script>
+    <link rel="stylesheet" href="style.css?v=ns-v2-04">
+    <script src="script.js?v=ns-v2-04" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#mainContent">Đến nội dung chính</a>
@@ -308,14 +308,102 @@
                 <section class="panel"><h2>04. Biện pháp bảo vệ cá nhân</h2><p>Dùng mật khẩu mạnh và xác thực nhiều yếu tố, cập nhật hệ điều hành/phần mềm, thận trọng với email và liên kết lạ, tránh phần mềm bẻ khóa và thiết bị ngoại vi không tin cậy; sử dụng phần mềm chống mã độc phù hợp.</p><details><summary>Firewall khác IDS như thế nào?</summary><p>Firewall quyết định cho phép hoặc từ chối theo luật; IDS giám sát và cảnh báo. IPS có thể chủ động ngăn chặn.</p></details></section>
             </section>
             <section id="monitoring" class="view" aria-labelledby="monitoringTitle">
-                <div class="intro"><p class="eyebrow">05 / GIÁM SÁT</p><h1 id="monitoringTitle" tabindex="-1">Giám sát mạng</h1><p>Theo dõi hoạt động thiết bị, dịch vụ và lưu lượng để phát hiện bất thường.</p></div>
-                <div class="panel"><h2>Nội dung tiếp theo</h2><p>NS-V2-04 sẽ bổ sung biểu đồ, nhật ký sự kiện và giới thiệu SNMP, SIEM.</p><p class="muted">Chưa có hệ thống giám sát trong phiên bản này.</p></div>
+                <div class="intro"><p class="eyebrow">05 / GIÁM SÁT</p><h1 id="monitoringTitle" tabindex="-1">Giám sát mạng</h1><p>Theo dõi lưu lượng, tình trạng hoạt động, dịch vụ và tài nguyên thiết bị để phát hiện bất thường. Mọi số liệu dưới đây là giả định, không đo mạng thật.</p></div>
+                <section class="panel">
+                    <h2>01. Network Monitoring</h2>
+                    <p class="muted">Mỗi bước đại diện một giây giả lập. Chọn kịch bản rồi tiến từng bước để quan sát tải và nhật ký. Mô hình độc lập với các mô phỏng ở mục Tấn công mạng.</p>
+                    <div class="protocol-controls">
+                        <label for="monitorMode">Kịch bản<select id="monitorMode"><option value="normal">Bình thường</option><option value="dos">DoS – quá tải rồi phục hồi</option><option value="protected">DoS – giới hạn lưu lượng</option><option value="slow">Slowloris – cạn kết nối</option></select></label>
+                        <div class="protocol-buttons"><button id="monitorPrev" type="button">Quay lại</button><button id="monitorNext" type="button">Bước tiếp theo</button><button id="monitorReset" type="button">Reset</button></div>
+                    </div>
+                    <p id="monitorStep" class="message" role="status">Bước 1 / 6</p>
+                    <div class="monitor-grid" aria-live="polite">
+                        <article class="lesson-card"><p>Yêu cầu đến / giây</p><strong id="monIncoming">20</strong></article>
+                        <article class="lesson-card"><p>Được xử lý / giây</p><strong id="monProcessed">20</strong></article>
+                        <article class="lesson-card"><p>Bị chặn / giây</p><strong id="monBlocked">0</strong></article>
+                        <article class="lesson-card"><p>Không xử lý được / giây</p><strong id="monDropped">0</strong></article>
+                        <article class="lesson-card"><p>Công suất xử lý sử dụng</p><strong id="monUsage">20%</strong></article>
+                        <article class="lesson-card"><p>Vị trí kết nối còn trống</p><strong id="monFree">80/100</strong></article>
+                    </div>
+                    <dl class="stats"><div><dt>Trạng thái dịch vụ</dt><dd id="monStatus" class="healthy-text">Bình thường</dd></div><div><dt>Cảnh báo WARN / ALERT tích lũy</dt><dd id="monAlerts">0</dd></div></dl>
+                    <p class="small muted">Công suất 100 yêu cầu/giây không phải CPU thực tế. Giới hạn lưu lượng giả định 80 yêu cầu/giây. Tài nguyên kết nối được tính riêng: 100 vị trí, 20 đang phục vụ bình thường.</p>
+                </section>
+                <section class="panel">
+                    <h2>02. Biểu đồ lưu lượng</h2>
+                    <p class="muted small">Trục ngang: giây giả lập (0–5). Trục dọc: yêu cầu/giây (0–500). Chỉ vẽ các bước đã quan sát.</p>
+                    <svg class="monitor-chart" viewBox="0 0 360 200" role="img" aria-label="Biểu đồ lưu lượng giả lập, có bảng số liệu bên dưới">
+                        <g class="chart-axis"><path d="M42 18V164H342"/><path d="M42 18H342 M42 91H342" stroke-dasharray="3 4"/></g>
+                        <g class="chart-label"><text x="35" y="22" text-anchor="end">500</text><text x="35" y="95" text-anchor="end">250</text><text x="35" y="168" text-anchor="end">0</text><text x="42" y="181">0</text><text x="102" y="181">1</text><text x="162" y="181">2</text><text x="222" y="181">3</text><text x="282" y="181">4</text><text x="342" y="181" text-anchor="end">5s</text></g>
+                        <polyline id="monIncomingLine" class="chart-incoming" points=""/><polyline id="monProcessedLine" class="chart-processed" points=""/>
+                        <circle id="monIncomingDot" class="chart-incoming-dot" r="4"/><circle id="monProcessedDot" class="chart-processed-dot" r="3"/>
+                    </svg>
+                    <div class="chart-legend"><span class="legend-incoming">— Yêu cầu đến</span><span class="legend-processed">– – Được xử lý</span></div>
+                    <div class="packet-table-wrap" tabindex="0" role="region" aria-label="Bảng số liệu biểu đồ"><table class="packet-table"><caption>Số liệu từng bước đã quan sát</caption><thead><tr><th scope="col">Giây</th><th scope="col">Đến</th><th scope="col">Xử lý</th><th scope="col">Chặn</th><th scope="col">Mất</th><th scope="col">Kết nối trống</th></tr></thead><tbody id="monitorRows"></tbody></table></div>
+                </section>
+                <section class="panel">
+                    <h2>03. Security Event Log</h2>
+                    <p class="muted">Nhật ký tổng hợp từ các nguồn giả định: bộ giám sát, Firewall và IDS. WARN/ALERT biểu thị dấu hiệu cần xem xét, không chứng minh chắc chắn có tấn công.</p>
+                    <label class="packet-filter" for="monitorFilter">Lọc sự kiện<select id="monitorFilter"><option value="all">Tất cả</option><option value="INFO">INFO</option><option value="WARN">WARN</option><option value="ALERT">ALERT</option></select></label>
+                    <div class="packet-table-wrap" tabindex="0" role="region" aria-label="Nhật ký sự kiện"><table class="packet-table"><caption>Nhật ký mô phỏng, không phải log thiết bị thật</caption><thead><tr><th scope="col">Giây</th><th scope="col">Mức</th><th scope="col">Nguồn</th><th scope="col">Nội dung</th></tr></thead><tbody id="monitorLog"></tbody></table></div>
+                    <p id="monitorLogCount" class="small muted" aria-live="polite">0 / 0 sự kiện</p>
+                </section>
+                <section class="panel">
+                    <h2>04. SNMP – Simple Network Management Protocol</h2>
+                    <div class="lesson-grid"><article class="lesson-card"><h3>Manager</h3><p>Máy chủ giám sát, thu thập và theo dõi thông tin thiết bị/dịch vụ.</p></article><article class="lesson-card"><h3>Agent</h3><p>Chương trình trên thiết bị được quản lý, cung cấp thông tin cho Manager.</p></article><article class="lesson-card"><h3>MIB</h3><p>Management Information Base: mô tả các đối tượng thông tin quản lý, nhận diện bằng OID.</p></article></div>
+                    <div class="monitor-flow" aria-label="Mô hình SNMP"><div>SNMP Manager</div><span>⇄</span><div>SNMP Agent<br><small>Router / Server</small></div></div>
+                    <p>Manager có thể truy vấn thông tin; Agent có thể gửi thông báo sự kiện. Theo dõi lưu lượng, trạng thái, dịch vụ và tài nguyên thiết bị. MIB và OID là kiến thức bổ sung; website không triển khai giao thức SNMP thật.</p>
+                </section>
+                <section class="panel">
+                    <h2>05. SIEM – Security Information and Event Management</h2>
+                    <div class="monitor-flow" aria-label="Quy trình SIEM"><div>Firewall / IDS / Server</div><span>→</span><div>Thu thập tập trung</div><span>→</span><div>Phân tích / Báo cáo</div></div>
+                    <p>SIEM thu thập và lưu trữ sự kiện an ninh tập trung để phân tích, đối chiếu và báo cáo. Ví dụ: kết hợp cảnh báo IDS với nhật ký Firewall và trạng thái dịch vụ để hỗ trợ điều tra.</p>
+                    <p class="callout">SNMP tập trung theo dõi thiết bị và dịch vụ; SIEM tập trung quản lý và phân tích sự kiện an ninh. Bảng Security Event Log chỉ minh họa ý tưởng tập trung nhật ký, không phải hệ thống SIEM thật.</p>
+                    <details><summary>Vượt ngưỡng lưu lượng có chắc chắn là tấn công?</summary><p>Không. Tải hợp lệ cũng có thể tăng mạnh; cần đối chiếu thêm nhiều nguồn thông tin.</p></details>
+                    <details><summary>SNMP Manager và Agent khác nhau như thế nào?</summary><p>Manager thu thập thông tin; Agent nằm trên thiết bị cần quản lý và cung cấp thông tin.</p></details>
+                </section>
             </section>
             <section id="practice" class="view" aria-labelledby="practiceTitle">
-                <div class="intro"><p class="eyebrow">06 / THỰC HÀNH</p><h1 id="practiceTitle" tabindex="-1">Thực hành LAB</h1><p>Chạy các script Python độc lập và quan sát lưu lượng hợp lệ bằng Wireshark.</p></div>
-                <div class="panel"><h2>Tài liệu hiện có</h2><p><a href="https://github.com/Nggvanchi/Network-Security-Basic#hướng-dẫn-sử-dụng">Hướng dẫn sử dụng trên GitHub</a>. Nội dung LAB chi tiết sẽ được bổ sung ở NS-V2-04.</p></div>
+                <div class="intro"><p class="eyebrow">06 / THỰC HÀNH</p><h1 id="practiceTitle" tabindex="-1">Thực hành LAB</h1><p>Thực hành theo thứ tự: kiểm tra mạng, truy cập Web Server, quan sát hiệu năng và gói tin, mô phỏng tấn công và phòng vệ. Ưu tiên Windows khi chưa cài máy ảo.</p></div>
+                <section class="panel"><h2>01. Chuẩn bị trên Windows</h2><p>Máy có Python 3 và trình duyệt. Có thể tải ZIP mã nguồn từ <a href="https://github.com/Nggvanchi/Network-Security-Basic">GitHub</a>, giải nén và mở PowerShell tại thư mục dự án.</p>
+                    <pre class="lab-command"><code>python --version
+ipconfig
+ping 127.0.0.1</code></pre>
+                    <p class="small muted">Nếu dùng Python Launcher, thay python bằng py. ipconfig xem cấu hình IP; ping loopback kiểm tra máy hiện tại, không xác nhận kết nối giữa hai máy.</p>
+                </section>
+                <section class="panel"><h2>02. Web Server và kiểm tra dịch vụ</h2>
+                    <pre class="lab-command"><code>python scripts/03_web_server.py</code></pre>
+                    <p>Mở <a href="http://127.0.0.1:8080/">http://127.0.0.1:8080/</a> khi Server đang chạy. Thử trang chủ, đường dẫn không tồn tại (404) và kiểm tra cổng bằng một cửa sổ PowerShell khác.</p>
+                    <pre class="lab-command"><code>Test-NetConnection 127.0.0.1 -Port 8080</code></pre>
+                    <p>Kết quả dự kiến khi Server hoạt động: TcpTestSucceeded: True. Quan sát CPU, bộ nhớ của tiến trình Python trong Task Manager khi tải lại trang bình thường. Ghi nhận số liệu thực tế, không dùng số liệu giả lập thay thế. Nhấn Ctrl+C để dừng Server và kiểm tra lại cổng.</p>
+                    <p class="small muted">Server hiện chỉ lắng nghe loopback. GitHub Pages không chạy Python; truy cập địa chỉ loopback là truy cập máy của chính người học.</p>
+                </section>
+                <section class="panel"><h2>03. Các script mô phỏng</h2>
+                    <div class="packet-table-wrap" tabindex="0" role="region" aria-label="Danh sách script"><table class="packet-table"><caption>Lệnh và kết quả dự kiến, không phải kết quả chạy trên máy của bạn</caption><thead><tr><th scope="col">Lệnh</th><th scope="col">Dữ liệu mẫu</th><th scope="col">Kết quả dự kiến</th></tr></thead><tbody>
+                    <tr><td><code>python scripts/04_dos_simulation.py</code></td><td>500</td><td>Xử lý 100, không xử lý 400</td></tr>
+                    <tr><td><code>python scripts/05_slowloris_simulation.py</code></td><td>20 rồi 80</td><td>Còn trống 0</td></tr>
+                    <tr><td><code>python scripts/06_firewall.py</code></td><td>80 / 23</td><td>ALLOW / DENY</td></tr>
+                    <tr><td><code>python scripts/07_ids.py</code></td><td>20 / 500</td><td>Bình thường / cảnh báo</td></tr></tbody></table></div>
+                    <p>Chạy từng lệnh riêng, nhập số nguyên theo yêu cầu. So sánh với <a href="#attack">mô phỏng tấn công</a> và <a href="#defense">phòng vệ</a>. Hai script kiểm tra mạng 01 và 02 sẽ được bổ sung ở NS-V2-05.</p>
+                </section>
+                <section class="panel"><h2>04. Quan sát gói tin bằng Wireshark</h2>
+                    <p>Chưa có Wireshark vẫn có thể học bằng <a href="#network">bảng gói tin mẫu ICMP, TCP, HTTP</a>. Nếu đã cài trên Windows, chọn giao diện loopback do Npcap cung cấp (nếu có), bắt đầu capture rồi thực hiện ping loopback hoặc tải lại Web Server cục bộ. Dừng capture sau khi quan sát.</p>
+                    <div class="packet-table-wrap" tabindex="0" role="region" aria-label="Bộ lọc Wireshark"><table class="packet-table"><caption>Bộ lọc hiển thị – nhập sau hoặc trong lúc bắt gói tin</caption><thead><tr><th scope="col">Display filter</th><th scope="col">Mục tiêu quan sát</th></tr></thead><tbody><tr><td><code>icmp</code></td><td>Echo Request / Reply</td></tr><tr><td><code>tcp</code></td><td>SYN, SYN-ACK, ACK và dữ liệu</td></tr><tr><td><code>http</code></td><td>GET, phản hồi HTTP được giải mã</td></tr><tr><td><code>tcp.port == 8080</code></td><td>Trao đổi TCP với Server cục bộ</td></tr></tbody></table></div>
+                    <p class="small muted">Nếu không thấy ICMP/HTTP, kiểm tra giao diện bắt gói, bộ lọc và nhận diện HTTP. Chỉ quan sát lưu lượng được phép. Không lưu pcap/pcapng lên GitHub.</p>
+                </section>
+                <section class="panel"><h2>05. Chuẩn bị thực hành với máy ảo (tạm hoãn)</h2><p>Chuẩn bị Kali Linux và máy chạy Web Server trong mạng LAB nội bộ cô lập. Gán địa chỉ cùng subnet, xem cấu hình bằng <code>ip -br address</code> và <code>ip route</code> trên Linux, kiểm tra Ping giữa hai máy.</p><p>Web Server hiện tại chỉ phục vụ loopback; cần một cấu hình LAB riêng được kiểm tra trước khi dùng từ máy khác. Chưa cấu hình hoặc thực hiện bước đó. Sau khi có môi trường, kiểm tra truy cập Web, hiệu năng và Wireshark theo yêu cầu LAB. DoS/Slowloris trong dự án vẫn chỉ mô phỏng ngoại tuyến.</p><p class="callout">Chưa cài máy ảo, chưa xác minh kết nối liên máy và chưa thực hiện capture mạng LAB. Không đánh dấu hoàn thành các bước này trước khi có bằng chứng.</p></section>
+                <section class="panel"><h2>06. Bảng kiểm thực hành</h2><p class="muted">Chỉ đánh dấu khi chính bạn đã kiểm tra. Lựa chọn được giữ trong phiên trang hiện tại, không gửi dữ liệu lên GitHub.</p>
+                    <div id="labChecks" class="lab-checks">
+                        <label><input type="checkbox"> Đọc cấu hình IP và kiểm tra loopback Windows.</label>
+                        <label><input type="checkbox"> Chạy Web Server, kiểm tra 200/404 và cổng 8080.</label>
+                        <label><input type="checkbox"> Quan sát CPU/bộ nhớ, ghi số liệu thực tế.</label>
+                        <label><input type="checkbox"> Chạy bốn script mô phỏng và đối chiếu kết quả.</label>
+                        <label><input type="checkbox"> Kiểm tra mô phỏng giao thức và giám sát trên web.</label>
+                        <label><input type="checkbox"> Quan sát gói tin hợp lệ trên Windows nếu có Wireshark.</label>
+                    </div><p id="labCount" class="message" role="status">0 / 6 mục đã tự kiểm tra</p><button id="labReset" type="button">Reset bảng kiểm</button>
+                    <details><summary>Ping loopback có thay thế kiểm tra kết nối hai máy không?</summary><p>Không. Loopback chỉ xác nhận giao tiếp cục bộ; kiểm tra hai máy cần môi trường mạng thật.</p></details>
+                </section>
             </section>
-            <footer>Network Security Basic · NS-V2-03 · Mô phỏng phục vụ học tập, không gửi lưu lượng tấn công thật.</footer>
+            <footer>Network Security Basic · NS-V2-04 · Mô phỏng phục vụ học tập, không gửi lưu lượng tấn công thật.</footer>
         </main>
     </div>
 </body>
