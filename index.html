@@ -1,20 +1,107 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kiến thức và mô phỏng an ninh mạng cơ bản dành cho học tập mạng máy tính.">
     <title>Network Security Basic</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 <body>
-    <main class="container">
-        <header>
-            <p class="eyebrow">NETWORK SECURITY LAB</p>
-            <h1>Network Security Basic</h1>
-            <p>Mô phỏng tấn công từ chối dịch vụ (DoS) và cơ chế giới hạn lưu lượng.</p>
-        </header>
-
+    <a class="skip-link" href="#mainContent">Đến nội dung chính</a>
+    <header class="topbar">
+        <div class="brand">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 8v9c0 6-5 10-12 13C9 27 4 23 4 17V8Z"/><path d="m10 16 4 4 8-9"/></svg>
+            <div><strong>Network Security Basic</strong><span>NETWORK SECURITY LAB</span></div>
+        </div>
+        <div class="top-actions">
+            <button id="themeButton" type="button" aria-pressed="true">Giao diện sáng</button>
+            <a class="repo-link" href="https://github.com/Nggvanchi/Network-Security-Basic">GitHub</a>
+        </div>
+    </header>
+    <div class="layout">
+        <aside class="sidebar">
+            <p class="eyebrow">NỘI DUNG HỌC TẬP</p>
+            <nav aria-label="Nội dung an ninh mạng">
+                <a href="#knowledge" data-view="knowledge" aria-current="page"><span>01</span> Kiến thức cơ bản</a>
+                <a href="#network" data-view="network"><span>02</span> Mô hình mạng</a>
+                <a href="#attack" data-view="attack"><span>03</span> Tấn công mạng</a>
+                <a href="#defense" data-view="defense"><span>04</span> Phòng vệ</a>
+                <a href="#monitoring" data-view="monitoring"><span>05</span> Giám sát mạng</a>
+                <a href="#practice" data-view="practice"><span>06</span> Thực hành LAB</a>
+            </nav>
+            <p class="sidebar-note">Môi trường học tập · Dữ liệu mô phỏng</p>
+        </aside>
+        <main id="mainContent" class="container" tabindex="-1">
+            <section id="knowledge" class="view" aria-labelledby="knowledgeTitle">
+                <div class="intro">
+                    <p class="eyebrow">01 / KIẾN THỨC NỀN TẢNG</p>
+                    <h1 id="knowledgeTitle" tabindex="-1">An ninh mạng cơ bản</h1>
+                    <p>Hiểu những mục tiêu bảo mật, điểm yếu của hệ thống và cách tổ chức bảo vệ trước khi tìm hiểu các dạng tấn công mạng.</p>
+                </div>
+                <section class="panel">
+                    <h2>01. Mô hình CIA</h2>
+                    <p class="muted">Ba mục tiêu chính của an toàn thông tin.</p>
+                    <div class="lesson-grid">
+                        <article class="lesson-card"><span class="letter">C</span><h3>Confidentiality</h3><strong>Tính bí mật</strong><p>Chỉ người có quyền mới được truy cập hệ thống và dữ liệu.</p><p><b>Ví dụ:</b> Nghe lén thông tin làm mất tính bí mật.</p><p><b>Bảo vệ:</b> Xác thực, phân quyền, mã hóa.</p></article>
+                        <article class="lesson-card"><span class="letter">I</span><h3>Integrity</h3><strong>Tính toàn vẹn</strong><p>Dữ liệu không bị thay đổi bởi người không được phép.</p><p><b>Ví dụ:</b> Bản ghi bị sửa đổi trái phép.</p><p><b>Bảo vệ:</b> Kiểm tra toàn vẹn, chữ ký số.</p></article>
+                        <article class="lesson-card"><span class="letter">A</span><h3>Availability</h3><strong>Tính sẵn sàng</strong><p>Hệ thống có thể phục vụ người dùng hợp pháp khi cần.</p><p><b>Ví dụ:</b> DoS làm dịch vụ không thể đáp ứng yêu cầu.</p><p><b>Bảo vệ:</b> Giám sát, giới hạn lưu lượng, dự phòng.</p></article>
+                    </div>
+                    <p class="callout">Liên hệ thực hành: DoS chủ yếu ảnh hưởng đến tính sẵn sàng. <a href="#attack">Xem mô phỏng DoS →</a></p>
+                </section>
+                <section class="panel">
+                    <h2>02. Các giai đoạn bảo mật</h2>
+                    <div class="lesson-grid">
+                        <article class="lesson-card"><span class="step">01</span><h3>Time to compromise</h3><strong>Thời gian xâm phạm</strong><p>Mục tiêu: kéo dài thời gian để hệ thống bị xâm phạm bằng các biện pháp phòng vệ.</p></article>
+                        <article class="lesson-card"><span class="step">02</span><h3>Time to discover</h3><strong>Thời gian phát hiện</strong><p>Mục tiêu: rút ngắn thời gian phát hiện bằng giám sát và cảnh báo.</p></article>
+                        <article class="lesson-card"><span class="step">03</span><h3>Time to recover</h3><strong>Thời gian khôi phục</strong><p>Mục tiêu: rút ngắn thời gian phục hồi bằng phương án ứng phó và sao lưu.</p></article>
+                    </div>
+                </section>
+                <section class="panel">
+                    <h2>03. Bảo mật nhiều lớp</h2>
+                    <p class="muted">Defense-in-depth: kết hợp các lớp bảo vệ để giảm rủi ro khi một lớp thất bại.</p>
+                    <ol class="layers">
+                        <li><strong>Vật lý</strong><span>Khóa, camera</span></li>
+                        <li><strong>Vành đai mạng</strong><span>Firewall, VPN, Router, UTM</span></li>
+                        <li><strong>Mạng nội bộ</strong><span>VLAN, IDS, IPS</span></li>
+                        <li><strong>Máy chủ / thiết bị</strong><span>Hệ điều hành, cập nhật, bảo vệ thiết bị đầu cuối</span></li>
+                        <li><strong>Ứng dụng</strong><span>Kiểm soát ứng dụng, Antivirus</span></li>
+                        <li><strong>Dữ liệu</strong><span>AAA, mã hóa, chữ ký số</span></li>
+                    </ol>
+                    <p class="muted small">Các lớp được minh họa từ ngoài vào trong; một giải pháp có thể hỗ trợ nhiều lớp.</p>
+                </section>
+                <section class="panel">
+                    <h2>04. Chiến lược P-P-T</h2>
+                    <div class="lesson-grid">
+                        <article class="lesson-card"><span class="step">P</span><h3>People</h3><strong>Con người</strong><p>Đào tạo, nâng cao nhận thức và phân công trách nhiệm.</p></article>
+                        <article class="lesson-card"><span class="step">P</span><h3>Process</h3><strong>Quy trình</strong><p>Quy định bảo mật, phản ứng với sự cố và chuẩn bị phục hồi dữ liệu.</p></article>
+                        <article class="lesson-card"><span class="step">T</span><h3>Technology</h3><strong>Công nghệ</strong><p>Đánh giá, triển khai, kiểm tra và cải tiến giải pháp kỹ thuật.</p></article>
+                    </div>
+                </section>
+                <section class="panel">
+                    <h2>05. Phân loại lỗ hổng bảo mật</h2>
+                    <p class="muted">Lỗ hổng là điểm yếu có thể gây rủi ro khi bị khai thác.</p>
+                    <div class="lesson-grid">
+                        <article class="lesson-card"><h3>Kỹ thuật</h3><p>Điểm yếu trong giao thức, hệ điều hành hoặc thiết bị.</p><p><b>Ví dụ:</b> Phần mềm có lỗi chưa được vá.</p><p><b>Hạn chế:</b> Cập nhật và kiểm tra định kỳ.</p></article>
+                        <article class="lesson-card"><h3>Cấu hình</h3><p>Thiếu sót khi thiết lập hệ thống.</p><p><b>Ví dụ:</b> Mật khẩu mặc định, dịch vụ không cần thiết.</p><p><b>Hạn chế:</b> Cấu hình an toàn và giới hạn quyền.</p></article>
+                        <article class="lesson-card"><h3>Chính sách</h3><p>Quy định hoặc quy trình bảo mật chưa phù hợp.</p><p><b>Ví dụ:</b> Không quy định xử lý sự cố.</p><p><b>Hạn chế:</b> Xây dựng quy trình và trách nhiệm rõ ràng.</p></article>
+                    </div>
+                </section>
+                <section class="panel">
+                    <h2>06. Tự kiểm tra kiến thức</h2>
+                    <p class="muted">Chọn một câu để xem giải thích.</p>
+                    <details><summary>DoS ảnh hưởng trực tiếp nhất đến mục tiêu nào của CIA?</summary><p>Availability – tính sẵn sàng, vì người dùng hợp pháp có thể không truy cập được dịch vụ.</p></details>
+                    <details><summary>Mật khẩu mặc định là lỗ hổng thuộc nhóm nào?</summary><p>Cấu hình, vì hệ thống chưa được thiết lập an toàn.</p></details>
+                    <details><summary>Giám sát và cảnh báo sớm giúp rút ngắn thời gian nào?</summary><p>Time to discover – thời gian phát hiện.</p></details>
+                </section>
+            </section>
+            <section id="network" class="view" aria-labelledby="networkTitle">
+                <div class="intro"><p class="eyebrow">02 / MẠNG MÁY TÍNH</p><h1 id="networkTitle" tabindex="-1">Mô hình mạng</h1><p>IP, ICMP, TCP và HTTP là kiến thức nền cho việc quan sát lưu lượng.</p></div>
+                <div class="panel"><h2>Nội dung tiếp theo</h2><p>NS-V2-02 sẽ bổ sung mô hình truyền gói tin, Ping, bắt tay TCP và HTTP Request/Response.</p><p class="muted">Chưa có mô phỏng giao thức ở phiên bản này.</p></div>
+            </section>
+            <section id="attack" class="view" aria-labelledby="attackTitle">
+                <div class="intro"><p class="eyebrow">03 / MÔ PHỎNG</p><h1 id="attackTitle" tabindex="-1">Tấn công mạng</h1><p>Quan sát ảnh hưởng của DoS đến tính sẵn sàng của Web Server trong mô hình giả định.</p></div>
         <section class="panel" aria-labelledby="modelTitle">
             <h2 id="modelTitle">Mô hình mạng</h2>
             <svg class="network" viewBox="0 0 360 146" role="img" aria-label="Client gửi yêu cầu qua Firewall đến Server">
@@ -65,7 +152,23 @@
             <progress id="usageBar" max="100" value="20" aria-label="Công suất sử dụng máy chủ">20%</progress>
             <p id="message" class="message" role="status">Server xử lý các yêu cầu bình thường.</p>
         </section>
-        <footer>Chỉ mô phỏng bằng JavaScript. Không gửi gói tin mạng thật.</footer>
-    </main>
+
+                <div class="panel"><h2>Giới hạn của mô hình</h2><p>Giả định máy chủ xử lý tối đa 100 yêu cầu/giây. Khi bật Firewall, lưu lượng được giới hạn ở 80 yêu cầu/giây. Đây không phải phép đo mạng thật và không đảm bảo ngăn được mọi dạng DoS.</p><p class="muted">Slowloris và các dạng tấn công khác sẽ được bổ sung ở NS-V2-03.</p></div>
+            </section>
+            <section id="defense" class="view" aria-labelledby="defenseTitle">
+                <div class="intro"><p class="eyebrow">04 / PHÒNG VỆ</p><h1 id="defenseTitle" tabindex="-1">Firewall và IDS</h1><p>Firewall kiểm soát truy cập theo luật; IDS giám sát và phát cảnh báo.</p></div>
+                <div class="panel"><h2>Nội dung tiếp theo</h2><p>NS-V2-03 sẽ bổ sung bảng luật lọc gói tin và cảnh báo IDS. Hiện có thể thử cơ chế giới hạn lưu lượng tại <a href="#attack">Tấn công mạng</a>.</p></div>
+            </section>
+            <section id="monitoring" class="view" aria-labelledby="monitoringTitle">
+                <div class="intro"><p class="eyebrow">05 / GIÁM SÁT</p><h1 id="monitoringTitle" tabindex="-1">Giám sát mạng</h1><p>Theo dõi hoạt động thiết bị, dịch vụ và lưu lượng để phát hiện bất thường.</p></div>
+                <div class="panel"><h2>Nội dung tiếp theo</h2><p>NS-V2-04 sẽ bổ sung biểu đồ, nhật ký sự kiện và giới thiệu SNMP, SIEM.</p><p class="muted">Chưa có hệ thống giám sát trong phiên bản này.</p></div>
+            </section>
+            <section id="practice" class="view" aria-labelledby="practiceTitle">
+                <div class="intro"><p class="eyebrow">06 / THỰC HÀNH</p><h1 id="practiceTitle" tabindex="-1">Thực hành LAB</h1><p>Chạy các script Python độc lập và quan sát lưu lượng hợp lệ bằng Wireshark.</p></div>
+                <div class="panel"><h2>Tài liệu hiện có</h2><p><a href="https://github.com/Nggvanchi/Network-Security-Basic#hướng-dẫn-sử-dụng">Hướng dẫn sử dụng trên GitHub</a>. Nội dung LAB chi tiết sẽ được bổ sung ở NS-V2-04.</p></div>
+            </section>
+            <footer>Network Security Basic · Mô phỏng phục vụ học tập, không gửi lưu lượng tấn công thật.</footer>
+        </main>
+    </div>
 </body>
 </html>

@@ -71,3 +71,50 @@ document.getElementById("resetButton").addEventListener("click", function () {
 });
 
 updateSimulation();
+
+// NS-V2-01: điều hướng nội dung, không thay đổi trạng thái mô phỏng DoS.
+const views = Array.from(document.querySelectorAll(".view"));
+const navLinks = Array.from(document.querySelectorAll("[data-view]"));
+
+function showView() {
+    const hash = window.location.hash.slice(1);
+    const active = views.some(view => view.id === hash) ? hash : "knowledge";
+    views.forEach(view => { view.hidden = view.id !== active; });
+    navLinks.forEach(link => {
+        if (link.dataset.view === active) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+    });
+}
+
+window.addEventListener("hashchange", function () {
+    showView();
+    const heading = views.find(view => !view.hidden).querySelector("h1");
+    heading.focus();
+    window.scrollTo(0, 0);
+});
+showView();
+
+document.querySelector(".skip-link").addEventListener("click", function (event) {
+    event.preventDefault();
+    document.getElementById("mainContent").focus();
+});
+
+// Chế độ sáng/tối; vẫn sử dụng được nếu bộ nhớ trình duyệt bị vô hiệu hóa.
+const themeButton = document.getElementById("themeButton");
+function applyTheme(theme) {
+    const dark = theme === "dark";
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    themeButton.textContent = dark ? "Giao diện sáng" : "Giao diện tối";
+    themeButton.setAttribute("aria-pressed", String(dark));
+}
+let savedTheme = "dark";
+try {
+    const value = localStorage.getItem("netsec-theme");
+    if (value === "light" || value === "dark") savedTheme = value;
+} catch (error) { /* Không yêu cầu lưu tùy chọn để hoạt động. */ }
+applyTheme(savedTheme);
+themeButton.addEventListener("click", function () {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(nextTheme);
+    try { localStorage.setItem("netsec-theme", nextTheme); } catch (error) { /* Tùy chọn lưu trữ. */ }
+});
