@@ -363,7 +363,7 @@
                 </section>
             </section>
             <section id="practice" class="view" aria-labelledby="practiceTitle">
-                <div class="intro"><p class="eyebrow">06 / THỰC HÀNH</p><h1 id="practiceTitle" tabindex="-1">Thực hành LAB</h1><p>Thực hành theo thứ tự: kiểm tra mạng, truy cập Web Server, quan sát hiệu năng và gói tin, mô phỏng tấn công và phòng vệ. Ưu tiên Windows khi chưa cài máy ảo.</p></div>
+                <div class="intro"><p class="eyebrow">06 / THỰC HÀNH</p><h1 id="practiceTitle" tabindex="-1">Thực hành LAB</h1><p>Thực hành theo thứ tự: kiểm tra mạng, truy cập Web Server, quan sát hiệu năng và gói tin, mô phỏng tấn công và phòng vệ. Hướng dẫn Lab 7 theo hai lựa chọn: Windows cục bộ hoặc hai máy ảo cô lập.</p></div>
                 <section class="panel"><h2>01. Chuẩn bị trên Windows</h2><p>Máy có Python 3 và trình duyệt. Có thể tải ZIP mã nguồn từ <a href="https://github.com/Nggvanchi/Network-Security-Basic">GitHub</a>, giải nén và mở PowerShell tại thư mục dự án.</p>
                     <pre class="lab-command"><code>python --version
 ipconfig
@@ -383,14 +383,42 @@ ping 127.0.0.1</code></pre>
                     <tr><td><code>python scripts/05_slowloris_simulation.py</code></td><td>20 rồi 80</td><td>Còn trống 0</td></tr>
                     <tr><td><code>python scripts/06_firewall.py</code></td><td>80 / 23</td><td>ALLOW / DENY</td></tr>
                     <tr><td><code>python scripts/07_ids.py</code></td><td>20 / 500</td><td>Bình thường / cảnh báo</td></tr></tbody></table></div>
-                    <p>Chạy từng lệnh riêng, nhập số nguyên theo yêu cầu. So sánh với <a href="#attack">mô phỏng tấn công</a> và <a href="#defense">phòng vệ</a>. Hai script kiểm tra mạng 01 và 02 sẽ được bổ sung ở NS-V2-05.</p>
+                    <p>Chạy từng lệnh riêng, nhập số nguyên theo yêu cầu. So sánh với <a href="#attack">mô phỏng tấn công</a> và <a href="#defense">phòng vệ</a>. Dùng <code>python scripts/01_network_info.py</code> để xem cấu hình mạng và <code>python scripts/02_ping_test.py 127.0.0.1</code> để gửi bốn Ping cục bộ.</p>
                 </section>
                 <section class="panel"><h2>04. Quan sát gói tin bằng Wireshark</h2>
                     <p>Chưa có Wireshark vẫn có thể học bằng <a href="#network">bảng gói tin mẫu ICMP, TCP, HTTP</a>. Nếu đã cài trên Windows, chọn giao diện loopback do Npcap cung cấp (nếu có), bắt đầu capture rồi thực hiện ping loopback hoặc tải lại Web Server cục bộ. Dừng capture sau khi quan sát.</p>
                     <div class="packet-table-wrap" tabindex="0" role="region" aria-label="Bộ lọc Wireshark"><table class="packet-table"><caption>Bộ lọc hiển thị – nhập sau hoặc trong lúc bắt gói tin</caption><thead><tr><th scope="col">Display filter</th><th scope="col">Mục tiêu quan sát</th></tr></thead><tbody><tr><td><code>icmp</code></td><td>Echo Request / Reply</td></tr><tr><td><code>tcp</code></td><td>SYN, SYN-ACK, ACK và dữ liệu</td></tr><tr><td><code>http</code></td><td>GET, phản hồi HTTP được giải mã</td></tr><tr><td><code>tcp.port == 8080</code></td><td>Trao đổi TCP với Server cục bộ</td></tr></tbody></table></div>
                     <p class="small muted">Nếu không thấy ICMP/HTTP, kiểm tra giao diện bắt gói, bộ lọc và nhận diện HTTP. Chỉ quan sát lưu lượng được phép. Không lưu pcap/pcapng lên GitHub.</p>
                 </section>
-                <section class="panel"><h2>05. Chuẩn bị thực hành với máy ảo (tạm hoãn)</h2><p>Chuẩn bị Kali Linux và máy chạy Web Server trong mạng LAB nội bộ cô lập. Gán địa chỉ cùng subnet, xem cấu hình bằng <code>ip -br address</code> và <code>ip route</code> trên Linux, kiểm tra Ping giữa hai máy.</p><p>Web Server hiện tại chỉ phục vụ loopback; cần một cấu hình LAB riêng được kiểm tra trước khi dùng từ máy khác. Chưa cấu hình hoặc thực hiện bước đó. Sau khi có môi trường, kiểm tra truy cập Web, hiệu năng và Wireshark theo yêu cầu LAB. DoS/Slowloris trong dự án vẫn chỉ mô phỏng ngoại tuyến.</p><p class="callout">Chưa cài máy ảo, chưa xác minh kết nối liên máy và chưa thực hiện capture mạng LAB. Không đánh dấu hoàn thành các bước này trước khi có bằng chứng.</p></section>
+                <section class="panel"><h2>05. LAB 7 — Kali Linux và Windows 10</h2>
+                    <p>Tham chiếu Chương 7 – LAB – Net Sec, trang PDF 2–4. Chỉ thực hành trong LAN Segment cô lập được cấp phép; không dùng Bridged/NAT trong phiên LAB. Tạo snapshot trước khi thay đổi cấu hình.</p>
+                    <div class="lesson-grid"><article class="lesson-card"><h3>Kali Linux</h3><strong>192.168.68.113/24</strong><p>Máy kiểm tra kết nối và quan sát gói tin.</p></article><article class="lesson-card"><h3>Windows 10</h3><strong>192.168.68.115/24</strong><p>Web Server thử nghiệm, TCP 8080.</p></article><article class="lesson-card"><h3>LAN Segment</h3><strong>192.168.68.0/24</strong><p>IP mẫu theo slide, không cần gateway/DNS.</p></article></div>
+                    <h3>Bước 1 — Cấu hình và kiểm tra mạng</h3>
+                    <p>VMware → Network Adapter → LAN Segment, cùng segment cho hai VM. Windows: IPv4 Properties; Kali: Wired Network → IPv4 Manual. Đặt IP như trên, mask 255.255.255.0.</p>
+                    <pre class="lab-command"><code>ipconfig /all
+ping -n 4 192.168.68.113</code></pre>
+                    <p>Trên Kali:</p><pre class="lab-command"><code>ip -br address
+ip route
+ping -c 4 192.168.68.115</code></pre>
+                    <p>Dự kiến Echo Reply khi ICMP được phép. Nếu lỗi, kiểm tra IP, segment và luật ICMP.</p>
+                    <h3>Bước 2 — Web Server trong mạng LAB</h3>
+                    <p>Script 03 vẫn chỉ dùng loopback. Với hai VM, tạo thư mục tạm riêng chỉ chứa trang thử nghiệm trên Windows và bind riêng IP LAB:</p>
+                    <pre class="lab-command"><code>$labRoot = Join-Path $env:TEMP ("lab7-web-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory $labRoot | Out-Null
+Set-Content -Path (Join-Path $labRoot "index.html") -Value "&lt;h1&gt;LAB 7 Web Server&lt;/h1&gt;"
+python -m http.server 8080 --bind 192.168.68.115 --directory "$labRoot"</code></pre>
+                    <p>Trên Kali mở <code>http://192.168.68.115:8080/</code> hoặc:</p>
+                    <pre class="lab-command"><code>curl --max-time 5 -i http://192.168.68.115:8080/</code></pre>
+                    <p>Dự kiến HTTP 200; đường dẫn không tồn tại trả 404. Nếu lỗi, kiểm tra IP bind, dịch vụ, luật TCP 8080 giới hạn đúng client. Không tắt Firewall toàn bộ.</p>
+                    <h3>Bước 3 — Hiệu năng và Wireshark</h3>
+                    <p>Task Manager → Performance: ghi CPU, RAM, Network lúc rảnh và khi truy cập web. Wireshark: chọn adapter LAB, Start, thực hiện Ping hữu hạn và truy cập web bình thường, Stop; lọc <code>icmp</code>, <code>tcp.port == 8080</code>, <code>http</code>. Quan sát Echo Request/Reply, TCP handshake và HTTP GET/response.</p>
+                    <h3>Bước 4 — DoS và Slowloris</h3>
+                    <p>Slide giới thiệu hping3 và Slowloris. Dự án chỉ mô phỏng ngoại tuyến: dùng <a href="#attack">mô phỏng tấn công</a>, <a href="#defense">phòng vệ</a> và <a href="#monitoring">giám sát</a> để đối chiếu số liệu giả định. Không tạo lưu lượng gây gián đoạn; công suất mô phỏng không phải CPU thực tế.</p>
+                    <h3>Bước 5 — Kết thúc và báo cáo</h3>
+                    <p>Dừng capture và server (Ctrl+C), bỏ luật Firewall tạm nếu có. Ghi PASS/FAIL/NOT RUN theo evidence. Không tải PCAP lên GitHub.</p>
+                    <p class="callout">Chưa có hai VM: làm phần Windows trước. Chưa kiểm tra liên máy, hiệu năng hay capture thì để NOT RUN.</p>
+                    <p>Tài liệu đầy đủ và bảng test: <code>docs/LAB7.md</code>; roadmap: <code>docs/ROADMAP.md</code>, trong repository.</p>
+                </section>
                 <section class="panel"><h2>06. Bảng kiểm thực hành</h2><p class="muted">Chỉ đánh dấu khi chính bạn đã kiểm tra. Lựa chọn được giữ trong phiên trang hiện tại, không gửi dữ liệu lên GitHub.</p>
                     <div id="labChecks" class="lab-checks">
                         <label><input type="checkbox"> Đọc cấu hình IP và kiểm tra loopback Windows.</label>
@@ -399,11 +427,14 @@ ping 127.0.0.1</code></pre>
                         <label><input type="checkbox"> Chạy bốn script mô phỏng và đối chiếu kết quả.</label>
                         <label><input type="checkbox"> Kiểm tra mô phỏng giao thức và giám sát trên web.</label>
                         <label><input type="checkbox"> Quan sát gói tin hợp lệ trên Windows nếu có Wireshark.</label>
-                    </div><p id="labCount" class="message" role="status">0 / 6 mục đã tự kiểm tra</p><button id="labReset" type="button">Reset bảng kiểm</button>
+                        <label><input type="checkbox"> Xác nhận hai VM cùng segment và Ping liên máy.</label>
+                        <label><input type="checkbox"> Kiểm tra HTTP và bắt gói trong mạng LAB cô lập.</label>
+                        <label><input type="checkbox"> Dừng server, lưu bằng chứng đã che dữ liệu.</label>
+                    </div><p id="labCount" class="message" role="status">0 / 9 mục đã tự kiểm tra</p><button id="labReset" type="button">Reset bảng kiểm</button>
                     <details><summary>Ping loopback có thay thế kiểm tra kết nối hai máy không?</summary><p>Không. Loopback chỉ xác nhận giao tiếp cục bộ; kiểm tra hai máy cần môi trường mạng thật.</p></details>
                 </section>
             </section>
-            <footer>Network Security Basic · NS-V2-04 · Mô phỏng phục vụ học tập, không gửi lưu lượng tấn công thật.</footer>
+            <footer>Network Security Basic · NS-V2-05 · Mô phỏng phục vụ học tập, không gửi lưu lượng tấn công thật.</footer>
         </main>
     </div>
 </body>
