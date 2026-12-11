@@ -3,8 +3,12 @@ ketNoiToiDa = 100
 print("===== SLOWLORIS SIMULATION =====")
 print("So ket noi toi da:", ketNoiToiDa)
 
-ketNoiBinhThuong = int(input("Nhap so ket noi binh thuong: "))
-ketNoiChiemDung = int(input("Nhap so ket noi bi chiem dung gia lap: "))
+try:
+    ketNoiBinhThuong = int(input("Nhap so ket noi binh thuong: "))
+    ketNoiChiemDung = int(input("Nhap so ket noi bi chiem dung gia lap: "))
+except (ValueError, EOFError):
+    print("Du lieu khong hop le! Vui long nhap so nguyen.")
+    raise SystemExit(1)
 
 if ketNoiBinhThuong < 0 or ketNoiChiemDung < 0:
     print("So ket noi khong hop le!")

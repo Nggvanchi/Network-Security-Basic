@@ -1,6 +1,10 @@
 print("===== FIREWALL SIMULATION =====")
 
-port = int(input("Nhap port dich: "))
+try:
+    port = int(input("Nhap port dich: "))
+except (ValueError, EOFError):
+    print("Du lieu khong hop le! Vui long nhap so nguyen.")
+    raise SystemExit(1)
 
 if port < 1 or port > 65535:
     print("Port khong hop le!")

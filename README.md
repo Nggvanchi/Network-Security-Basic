@@ -14,7 +14,12 @@ Dự án thực hành an ninh mạng cơ bản thuộc lĩnh vực mạng máy t
 
 ```text
 Network-Security-Basic/
+├── docs/
+│   ├── LAB7.md
+│   └── ROADMAP.md
 ├── scripts/
+│   ├── 01_network_info.py
+│   ├── 02_ping_test.py
 │   ├── 03_web_server.py
 │   ├── 04_dos_simulation.py
 │   ├── 05_slowloris_simulation.py
@@ -30,7 +35,7 @@ Network-Security-Basic/
 
 ## Công nghệ
 
-Python 3, HTML, CSS và JavaScript thuần. Không cần cài thư viện Python bên ngoài. Kali Linux, Bash, VMware Workstation và Wireshark được sử dụng cho phần thực hành mạng sau.
+Python 3, HTML, CSS và JavaScript thuần. Không cần cài thư viện Python bên ngoài. Kali Linux, Bash, VMware Workstation và Wireshark được sử dụng cho phần thực hành LAB 7.
 
 ## Hướng dẫn sử dụng
 
@@ -43,7 +48,7 @@ cd Network-Security-Basic
 
 ### Giao diện mô phỏng
 
-Mở trực tiếp file `index.html` bằng trình duyệt. Chọn Bình thường, Mô phỏng DoS, Bật/Tắt Firewall hoặc Reset để quan sát trạng thái máy chủ.
+Mở trực tiếp file `index.html` bằng trình duyệt. Website có sáu nhóm: lý thuyết, giao thức, tấn công mô phỏng, phòng vệ, giám sát và thực hành LAB. Trong mục tấn công, chọn Bình thường, Mô phỏng DoS, Bật/Tắt Firewall hoặc Reset để quan sát trạng thái máy chủ.
 
 | Trạng thái | Yêu cầu/s | Bị chặn/s | Xử lý/s | Mất do quá tải/s |
 |---|---:|---:|---:|---:|
@@ -72,9 +77,17 @@ Truy cập http://127.0.0.1:8080 để xem giao diện. Nhấn Ctrl+C để dừ
 
 Nhập số nguyên theo hướng dẫn của từng script. Nếu Windows sử dụng Python Launcher, có thể thay `python` bằng `py`.
 
-## Thực hành mạng
+## Thực hành LAB 7
 
-Sau khi chuẩn bị máy ảo Kali Linux và Windows trong mạng nội bộ cô lập, thực hiện kiểm tra IP, Ping và quan sát gói tin ICMP, TCP, HTTP bằng Wireshark. Không lưu file bắt gói tin lên repository.
+- [Hướng dẫn LAB 7](docs/LAB7.md): VMware, Kali, Windows, IP, Ping, HTTP, Wireshark, hiệu năng, mô phỏng DoS/Slowloris và bảng kiểm.
+- [Roadmap V2](docs/ROADMAP.md): checkpoint, QA và phát hành.
+
+```bash
+python scripts/01_network_info.py
+python scripts/02_ping_test.py 127.0.0.1
+```
+
+Script 01 đọc cấu hình IP; script 02 gửi bốn Ping tới IPv4 loopback hoặc mạng riêng được phép. Chỉ thực hành liên máy trên LAN Segment cô lập. Không lưu capture lên repo. Chưa có VM: dùng phần Windows và để test liên máy NOT RUN.
 
 ## GitHub Pages
 
@@ -93,8 +106,10 @@ Dự án phục vụ mục đích học tập. Các mô phỏng DoS, Slowloris, 
 - [x] Giao diện mô phỏng.
 - [x] Web Server Python.
 - [x] Script mô phỏng DoS, Slowloris, Firewall và IDS.
-- [ ] Script kiểm tra thông tin mạng và Ping.
-- [ ] Thực hành Wireshark.
+- [x] Mã nguồn script kiểm tra thông tin mạng và Ping.
+- [x] Hướng dẫn LAB 7 và bảng kiểm.
+- [ ] QA script và giao diện.
+- [ ] Thực nghiệm hai VM và Wireshark có bằng chứng.
 - [ ] Xác nhận GitHub Pages hoạt động.
 
 ## Giấy phép
